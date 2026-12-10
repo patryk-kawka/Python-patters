@@ -13,3 +13,11 @@ dependencies = [
     "seaborn>=0.13",
     "statsmodels>=0.14",
 ]
+
+[project.optional-dependencies]
+sql = [
+    "mssql-python>=1.17",
+    "polars>=1.0",
+    "pyarrow>=18.0",
+    "python-dotenv>=1.0",
+]
