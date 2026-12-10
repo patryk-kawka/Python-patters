@@ -4,7 +4,7 @@
 
 ### Oznaczenia
 
-- **Bezpieczne** – zwykle nie usuwa istniejącej historii ani pracy.
+- **Ważne** – kluczowa zasada lub zachowanie Git, o którym łatwo zapomnieć.
 - **Uwaga** – może zmienić stan repozytorium lub nadpisać pliki.
 - **Destrukcyjne** – może bezpowrotnie usunąć lokalne zmiany lub zmienić opublikowaną historię.
 - **Ćwiczenie** – wykonaj operację samodzielnie w testowym repozytorium.
@@ -71,12 +71,13 @@ flowchart LR
     S["Staging Area<br/>git add"]
     L["Local Repository<br/>git commit"]
     R["Remote Repository<br/>git push"]
-    R2["Zmiany zdalne"]
+    R2["Referencje zdalne<br/>np. origin/main"]
     W -->|"git add"| S
     S -->|"git commit"| L
     L -->|"git push"| R
     R -->|"git fetch"| R2
-    R2 -->|"git merge / git pull"| W
+    R2 -->|"git merge / git rebase"| W
+    R -->|"git pull (fetch + integracja)"| W
 ```
 
 Schemat jest uproszczony. `git fetch` aktualizuje lokalne referencje do gałęzi zdalnych, ale sam nie scala zmian z aktualną gałęzią. `git pull` wykonuje pobranie i integrację.
@@ -878,7 +879,7 @@ VS Code ma wbudowaną integrację z Git. Nie zastępuje ona Git – jest graficz
 - **Status Bar** – pasek stanu, m.in. nazwa aktualnej gałęzi i informacje o synchronizacji.
 - **Explorer** – lista plików, z oznaczeniami zmian.
 - **Command Palette** – `Ctrl+Shift+P`, wyszukiwanie poleceń VS Code i rozszerzeń.
-- **Terminal** – terminal z komendami Git, skrót `Ctrl+`` (klawisz zależny od układu klawiatury).
+- **Terminal** – terminal z komendami Git, skrót ``Ctrl+` `` (klawisz zależny od układu klawiatury).
 
 ## 6.2. Inicjalizacja repozytorium
 
@@ -1008,9 +1009,9 @@ Timeline jest przydatny do szybkiego sprawdzenia wcześniejszych wersji pliku. N
 
 Rozszerzenia uzupełniają wbudowaną integrację Git w VS Code. Nie musisz używać wszystkich do każdej operacji. Wybieraj narzędzie zgodnie z zadaniem.
 
-## 7.1. Git Graph
+## 7.1. Source Control Graph (wbudowany) i Git Graph
 
-Git Graph prezentuje historię repozytorium jako graf commitów i gałęzi.
+Współczesne wersje VS Code mają **wbudowany widok Source Control Graph** (w panelu Source Control), który prezentuje historię commitów i gałęzi bez instalowania dodatkowych wtyczek. Rozszerzenie **Git Graph** oferuje podobny, bardziej rozbudowany widok grafu, jednak nie jest aktywnie rozwijane od 2021 r. – warto najpierw sprawdzić wbudowany graf VS Code.
 
 ### Do czego służy?
 
@@ -1112,7 +1113,7 @@ Do szybkiego sprawdzenia historii projektu lub konkretnego pliku, jeśli jego wi
 
 | Zadanie | Najbardziej przydatne narzędzie |
 |---|---|
-| Zrozumienie grafu branchy i merge | Git Graph |
+| Zrozumienie grafu branchy i merge | Wbudowany Source Control Graph lub Git Graph |
 | Kto zmienił konkretną linię? | GitLens – Blame |
 | Historia konkretnego pliku | GitLens lub Git History |
 | Szczegóły i diff commita | GitLens / Git Graph / Git History |
@@ -1405,7 +1406,14 @@ Dobre praktyki:
 5. Nie traktuj notebooka jako jedynego miejsca przechowywania logiki produkcyjnej.
 6. Przed commitem przejrzyj diff notebooka.
 
-Możesz czyścić outputy przez interfejs Jupyter w VS Code (`Clear All Outputs`) albo narzędzie takie jak `nbstripout`, jeśli projekt świadomie przyjmuje taką konwencję.
+Możesz czyścić outputy przez interfejs Jupyter w VS Code (`Clear All Outputs`) albo automatycznie przy commicie narzędziem `nbstripout`, jeśli projekt przyjmuje taką konwencję:
+
+```powershell
+uv add --dev nbstripout
+uv run nbstripout --install
+```
+
+W repozytoriach edukacyjnych lub z gotowymi przykładami wizualizacji można świadomie zachowywać outputy (wtedy przed commitem wykonuj *Restart & Run All*, aby uniknąć starych wyników i ostrzeżeń).
 
 ## 9.5. `pyproject.toml` i `uv.lock`
 
@@ -1501,8 +1509,12 @@ Następnie otwierasz Pull Request lub – przy pracy samodzielnej – scalasz br
 | Fetch | `git fetch` |
 | Pull | `git pull` |
 | Push | `git push` |
+| Bezpieczniejszy force push | `git push --force-with-lease` |
+| Tag wersji | `git tag -a v1.0.0 -m "Release 1.0.0"` |
 | Revert | `git revert HASH` |
 | Reflog | `git reflog` |
+
+> **Wskazówka dla PowerShell:** konstrukcje ze znakami specjalnymi powłoki, np. `@{u}` (PowerShell traktuje `@{...}` jako tablicę haszującą), zapisuj w cudzysłowie: `git log "@{u}..HEAD"`.
 
 ## 10.2. Dobre praktyki
 
@@ -1559,7 +1571,7 @@ git fetch origin
 git log --oneline --graph --decorate --all
 ```
 
-Następnie zdecyduj, czy wykonać merge lub rebase. Nie używaj automatycznie `push --force`.
+Następnie zdecyduj, czy wykonać merge lub rebase. Nie używaj automatycznie `push --force`. Jeśli świadomie nadpisujesz własny branch po `rebase` lub `amend`, preferuj `git push --force-with-lease` – odrzuci wypchnięcie, jeśli ktoś w międzyczasie dodał nowe commity.
 
 ### `Your local changes would be overwritten`
 
@@ -1612,7 +1624,7 @@ Jeśli plik zawiera sekret i został już wypchnięty, samo usunięcie go w kole
 | `git reset --soft` | Średnie | Przesuwa HEAD |
 | `git reset --hard` | Wysokie | Może usunąć lokalne zmiany |
 | `git clean -fd` | Wysokie | Usuwa nieśledzone pliki |
-| `git push --force` | Wysokie | Może nadpisać historię zdalną |
+| `git push --force` | Wysokie | Może nadpisać historię zdalną (bezpieczniejsza alternatywa: `--force-with-lease`) |
 | `git rebase` | Zależne od kontekstu | Przepisuje commity |
 
 ---
