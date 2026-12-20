@@ -1,20 +1,20 @@
 # Przewodnik Git i Git w Visual Studio Code
 
-> **Praktyczny podręcznik dla Windows 11, PowerShell, Visual Studio Code, GitHub oraz projektów Python / Data Analytics / Machine Learning.**
+Praktyczny podręcznik dla Windows 11, PowerShell, Visual Studio Code, GitHub oraz projektów Python, Data Analytics i Machine Learning.
 
 ### Oznaczenia
 
-- **Ważne** – kluczowa zasada lub zachowanie Git, o którym łatwo zapomnieć.
-- **Uwaga** – może zmienić stan repozytorium lub nadpisać pliki.
-- **Destrukcyjne** – może bezpowrotnie usunąć lokalne zmiany lub zmienić opublikowaną historię.
-- **Ćwiczenie** – wykonaj operację samodzielnie w testowym repozytorium.
+- **Ważne:** zasada lub zachowanie Git, o którym łatwo zapomnieć.
+- **Uwaga:** operacja zmienia stan repozytorium lub może nadpisać pliki.
+- **Destrukcyjne:** może bezpowrotnie usunąć lokalne zmiany albo przepisać opublikowaną historię.
 
 ### Spis treści
 
+0. [Szybki start krok po kroku: nowy projekt i GitHub](#0-szybki-start-krok-po-kroku-nowy-projekt-i-github)
 1. [Podstawy Git i kontroli wersji](#1-podstawy-git-i-kontroli-wersji)
 2. [Konfiguracja Git i pierwsze repozytorium](#2-konfiguracja-git-i-pierwsze-repozytorium)
-3. [Codzienna praca – najważniejsze komendy](#3-codzienna-praca--najważniejsze-komendy)
-4. [Branching – praca z gałęziami](#4-branching--praca-z-gałęziami)
+3. [Codzienna praca: najważniejsze komendy](#3-codzienna-praca-najważniejsze-komendy)
+4. [Praca z gałęziami (branching)](#4-praca-z-gałęziami-branching)
 5. [GitHub i repozytoria zdalne](#5-github-i-repozytoria-zdalne)
 6. [Git w Visual Studio Code](#6-git-w-visual-studio-code)
 7. [Git Graph, GitLens i Git History](#7-git-graph-gitlens-i-git-history)
@@ -22,7 +22,82 @@
 9. [Git w projektach Python, Jupyter i ML](#9-git-w-projektach-python-jupyter-i-ml)
 10. [Ściąga, dobre praktyki i typowe problemy](#10-ściąga-dobre-praktyki-i-typowe-problemy)
 
----
+# 0. Szybki start krok po kroku: nowy projekt i GitHub
+
+Jeśli chcesz od razu połączyć folder na komputerze z GitHubem, wybierz jeden z dwóch scenariuszy poniżej (zakładając, że masz już zainstalowany Git i ustawione `user.name` oraz `user.email` z sekcji 2.2).
+
+## 0.1. Scenariusz A: zaczynasz od zera (najprostszy)
+
+1. Zaloguj się na GitHub (`github.com`) i kliknij **`+` -> `New repository`** (w prawym górnym rogu).
+2. Wpisz nazwę repozytorium (np. `analiza-sprzedazy`, bez spacji i polskich znaków), wybierz widoczność **`Private`** albo **`Public`**.
+3. Opcjonalnie zaznacz **`Add a README file`** oraz w polu **`.gitignore template`** wybierz **`Python`**.
+4. Kliknij **`Create repository`**.
+5. Na stronie nowego repozytorium kliknij zielony przycisk **`<> Code`**, wybierz zakładkę **`HTTPS`** i skopiuj link kończący się na `.git`, np.:
+   `https://github.com/twoj-login/analiza-sprzedazy.git`
+6. Otwórz PowerShell w katalogu, w którym trzymasz projekty, i sklonuj repozytorium:
+
+```powershell
+cd "C:\Sciezka\do\projektow"
+git clone https://github.com/twoj-login/analiza-sprzedazy.git
+cd analiza-sprzedazy
+code .
+```
+
+Od tego momentu folder jest już podpięty do GitHuba jako `origin`, a Ty możesz od razu dodawać pliki i robić commity.
+
+## 0.2. Scenariusz B: masz już lokalny folder z plikami i chcesz go wysłać na GitHub
+
+1. Na GitHubie kliknij **`+` -> `New repository`**, podaj nazwę i wybierz **`Private`** albo **`Public`**.
+2. **Ważne:** zostaw wszystkie opcje inicjalizacji odznaczone (bez `README`, bez `.gitignore`, bez licencji), żeby zdalne repozytorium było całkowicie puste i nie tworzyło konfliktu historii.
+3. Kliknij **`Create repository`**. Na ekranie `Quick setup` skopiuj adres **HTTPS** kończący się na `.git`:
+   `https://github.com/twoj-login/nazwa-repo.git`
+4. W PowerShell wejdź do swojego istniejącego folderu projektu i dodaj `.gitignore` (wzór w sekcji 2.6), żeby nie wysłać `.venv/`, `.env` ani dużych surowych danych.
+5. Wykonaj kolejno poniższe polecenia:
+
+```powershell
+cd "C:\Sciezka\do\istniejacego-projektu"
+git init
+git branch -M main
+git add .
+git status
+git commit -m "Initial commit"
+git remote add origin https://github.com/twoj-login/nazwa-repo.git
+git push -u origin main
+```
+
+6. Przy pierwszym `git push` pojawi się okno **Git Credential Manager**: kliknij `Sign in with your browser` i zaloguj się na swoje konto GitHub.
+7. Odśwież stronę repozytorium na GitHubie. Powinieneś zobaczyć wysłane pliki.
+
+**Uwaga:** jeśli przypadkiem zaznaczyłeś `Add a README file` na GitHubie i przy `git push` pojawił się błąd `rejected (fetch first)`, wykonaj:
+
+```powershell
+git pull origin main --allow-unrelated-histories
+git push -u origin main
+```
+
+## 0.3. Codzienny cykl pracy po podpięciu GitHuba
+
+1. Jeśli pracujesz na dwóch komputerach, na początku dnia pobierz najnowsze zmiany:
+
+```powershell
+git pull
+```
+
+2. Wprowadź zmiany w plikach lub notatnikach, a następnie sprawdź, co się zmieniło:
+
+```powershell
+git status
+```
+
+3. Dodaj wybrane pliki (albo wszystko przez `git add .`), zapisz commit i wyślij na GitHub:
+
+```powershell
+git add sciezka/do/pliku.ipynb
+git commit -m "Add customer cohort analysis"
+git push
+```
+
+Po ustawieniu `-u origin main` w pierwszym kroku kolejne `git pull` i `git push` działają już bez dopisywania nazwy zdalnego repozytorium i gałęzi.
 
 # 1. Podstawy Git i kontroli wersji
 
@@ -48,22 +123,18 @@ Inne platformy hostujące repozytoria Git to m.in. GitLab, Bitbucket i Azure Rep
 
 Repozytorium (repository, repo) to katalog projektu, którego historię zmian kontroluje Git. Po wykonaniu `git init` w katalogu pojawia się ukryty katalog `.git`. Zawiera on m.in. historię, konfigurację repozytorium, referencje do commitów i informacje potrzebne Gitowi do działania.
 
-Nie należy ręcznie modyfikować zawartości `.git`.
+Nie modyfikuj ręcznie zawartości `.git`.
 
-Repozytorium może być:
-
-- **lokalne** – znajduje się na komputerze;
-- **zdalne** – znajduje się na serwerze, np. GitHub;
-- **sklonowane** – lokalna kopia istniejącego repozytorium z konfiguracją zdalnego źródła.
+Repozytorium może być lokalne (na Twoim komputerze), zdalne (na serwerze takim jak GitHub) albo sklonowane (lokalna kopia istniejącego repozytorium z gotową konfiguracją zdalnego źródła).
 
 ## 1.3. Cztery obszary pracy z Git
 
-To najważniejszy model pojęciowy w Git.
+Żeby rozumieć działanie większości komend Git, wystarczy rozróżniać cztery obszary:
 
-1. **Working Directory (katalog roboczy)** – aktualne pliki, które edytujesz.
-2. **Staging Area / Index (poczekalnia)** – zmiany wybrane do następnego commita.
-3. **Local Repository (repozytorium lokalne)** – zapisane commity i historia.
-4. **Remote Repository (repozytorium zdalne)** – repozytorium na serwerze, np. GitHub.
+1. Working Directory (katalog roboczy): pliki, które aktualnie edytujesz.
+2. Staging Area / Index (poczekalnia): zmiany wybrane do następnego commita.
+3. Local Repository (repozytorium lokalne): zapisane commity i historia na Twoim dysku.
+4. Remote Repository (repozytorium zdalne): repozytorium na serwerze, np. na GitHubie.
 
 ```mermaid
 flowchart LR
@@ -80,7 +151,7 @@ flowchart LR
     R -->|"git pull (fetch + integracja)"| W
 ```
 
-Schemat jest uproszczony. `git fetch` aktualizuje lokalne referencje do gałęzi zdalnych, ale sam nie scala zmian z aktualną gałęzią. `git pull` wykonuje pobranie i integrację.
+`git fetch` pobiera nowe commity i aktualizuje lokalne referencje do gałęzi zdalnych, ale nie scala zmian z aktualną gałęzią. `git pull` wykonuje pobranie i integrację w jednym kroku.
 
 ### Przykład
 
@@ -116,15 +187,15 @@ Update project dependencies
 Add baseline logistic regression
 ```
 
-Unikaj komunikatów typu `zmiany`, `poprawki`, `test`, `update` – nie wyjaśniają, co zostało zmienione.
+Unikaj komunikatów typu `zmiany`, `poprawki`, `test`, `update`, bo po tygodniu nic z nich nie wynika.
 
 ## 1.5. Branch, HEAD, main i origin
 
-- **Branch (gałąź)** – ruchoma nazwa wskazująca na commit. Umożliwia rozwój funkcji niezależnie od głównej linii projektu.
-- **main** – często używana nazwa głównej gałęzi. W starszych repozytoriach może występować `master`.
-- **HEAD** – wskazuje, na jakiej rewizji / gałęzi aktualnie pracujesz. Zwykle wskazuje na aktualną gałąź.
-- **origin** – domyślna nazwa zdalnego repozytorium dodawanego podczas klonowania. To konwencja, nie specjalne słowo wymagane przez Git.
-- **upstream** – często nazwa repozytorium źródłowego, z którego utworzono fork. Może też oznaczać skonfigurowaną gałąź śledzoną – znaczenie zależy od kontekstu.
+- Branch (gałąź): ruchoma etykieta wskazująca na commit. Pozwala rozwijać funkcję niezależnie od głównej linii projektu.
+- `main`: standardowa nazwa głównej gałęzi (w starszych repozytoriach spotkasz `master`).
+- `HEAD`: wskaźnik pokazujący, na jakiej gałęzi lub rewizji aktualnie pracujesz.
+- `origin`: domyślna nazwa zdalnego repozytorium dodawanego podczas klonowania (konwencja, możesz ją zmienić).
+- `upstream`: zależnie od kontekstu nazwa repozytorium źródłowego, z którego utworzono fork, albo zdalna gałąź śledzona przez lokalny branch.
 
 ## 1.6. Jak działa historia commitów?
 
@@ -143,7 +214,7 @@ gitGraph
     merge feature/eda id: "M"
 ```
 
-Nie należy mylić gałęzi z osobnym, fizycznym katalogiem projektu. Gałąź jest przede wszystkim referencją do commita. Przełączenie gałęzi zmienia widok plików w katalogu roboczym na stan wynikający z wybranego commita.
+Gałąź nie jest osobnym katalogiem na dysku, tylko referencją do commita. Przełączenie gałęzi podmienia pliki w katalogu roboczym na stan zapisany w tym commicie.
 
 
 # 2. Konfiguracja Git i pierwsze repozytorium
@@ -220,7 +291,7 @@ Sprawdź ustawienia:
 git config --global --list
 ```
 
-Nie kopiuj bezrefleksyjnie cudzych ustawień Git – powinny odpowiadać sposobowi pracy i standardom projektu.
+Nie kopiuj cudzych plików `.gitconfig` bez sprawdzenia opcji. Część ustawień, np. strategia `pull` albo obsługa końców linii, zależy od systemu i ustaleń zespołu.
 
 ## 2.4. Inicjalizacja repozytorium
 
@@ -243,7 +314,7 @@ git status
 
 W VS Code:
 
-1. Otwórz katalog `git-lab` (`File → Open Folder`).
+1. Otwórz katalog `git-lab` (`File > Open Folder`).
 2. Otwórz panel Source Control (`Ctrl+Shift+G`).
 3. Jeśli katalog nie był repozytorium, wybierz `Initialize Repository`.
 4. Sprawdź, czy pojawiła się gałąź `main` lub inna skonfigurowana nazwa.
@@ -256,7 +327,7 @@ W VS Code:
 git clone https://github.com/OWNER/REPOSITORY.git
 ```
 
-Przykładowy adres jest schematyczny – zastąp go rzeczywistym adresem repozytorium.
+Zastąp `OWNER/REPOSITORY` rzeczywistym adresem repozytorium.
 
 Klonowanie zwykle:
 
@@ -287,10 +358,10 @@ venv/
 .env.*
 !.env.example
 
-# VS Code – lokalne ustawienia użytkownika
+# VS Code: lokalne ustawienia użytkownika
 .vscode/
 
-# Dane i artefakty – dostosuj do projektu
+# Dane i artefakty (dostosuj do projektu)
 data/raw/
 data/processed/
 models/
@@ -322,7 +393,7 @@ git rm --cached nazwa_pliku
 git commit -m "Stop tracking generated file"
 ```
 
-**Uwaga:** `git rm --cached` usuwa plik z indeksu, a nie z dysku. Po commicie plik nie będzie już śledzony.
+**Uwaga:** `git rm --cached` usuwa plik wyłącznie z indeksu, zostawiając kopię na dysku. Po commicie Git przestanie go śledzić.
 
 ## 2.7. README.md
 
@@ -331,7 +402,7 @@ README opisuje projekt i pomaga innym zrozumieć, jak go uruchomić.
 Przykładowa struktura:
 
 ```markdown
-# HR Analytics – Machine Learning
+# HR Analytics: Machine Learning
 
 ## Cel projektu
 Predykcja zmiany pracy na podstawie danych HR.
@@ -358,11 +429,9 @@ Informacja o źródle danych i zasadach dostępu.
 Nie umieszczaj w README haseł, tokenów API, danych osobowych ani poufnych informacji.
 
 
-# 3. Codzienna praca – najważniejsze komendy
+# 3. Codzienna praca: najważniejsze komendy
 
-To rozdział, do którego najczęściej będziesz wracać.
-
-## 3.1. `git status` – kontrola stanu repozytorium
+## 3.1. `git status`: kontrola stanu repozytorium
 
 ```bash
 git status
@@ -388,11 +457,11 @@ Wersja skrócona (`--short`) używa oznaczeń:
 | `A ` | Nowy plik dodany do staging area |
 | `D ` | Plik usunięty i staged |
 
-Pierwsza kolumna dotyczy staging area, druga – katalogu roboczego.
+Pierwsza kolumna dotyczy staging area, druga katalogu roboczego.
 
-**Dobra praktyka:** wykonuj `git status` przed i po ważniejszych operacjach. To najprostszy sposób kontroli tego, co faktycznie zamierzasz zapisać.
+Uruchamiaj `git status` przed i po większych operacjach, żeby dokładnie widzieć, co zaraz zapiszesz albo zmienisz.
 
-## 3.2. `git add` – staging area
+## 3.2. `git add`: staging area
 
 Dodanie jednego pliku:
 
@@ -437,7 +506,7 @@ Przed commitem sprawdź staging area:
 git diff --cached
 ```
 
-## 3.3. `git commit` – zapis zmian
+## 3.3. `git commit`: zapis zmian
 
 ```bash
 git commit -m "Add initial data validation"
@@ -456,7 +525,7 @@ git commit -am "Update preprocessing"
 
 Nie używaj `-am`, jeśli chcesz świadomie wybrać tylko część zmian albo dodać nowe pliki.
 
-## 3.4. `git log` – historia commitów
+## 3.4. `git log`: historia commitów
 
 ```bash
 git log
@@ -475,7 +544,7 @@ Przydatne opcje:
 | `git log --stat` | Statystyki zmian w commitach |
 | `git log -- path/to/file.py` | Historia konkretnego pliku |
 
-## 3.5. `git diff` – porównywanie zmian
+## 3.5. `git diff`: porównywanie zmian
 
 ```bash
 git diff
@@ -507,7 +576,7 @@ Porównanie gałęzi:
 git diff main feature/eda
 ```
 
-## 3.6. `git restore` – przywracanie plików
+## 3.6. `git restore`: przywracanie plików
 
 Przywrócenie pliku do stanu z ostatniego commita:
 
@@ -531,7 +600,7 @@ git restore --source=HEAD~1 analysis.py
 
 **Destrukcyjne:** zwykłe `git restore plik` może usunąć niezacommitowane zmiany w tym pliku. Najpierw obejrzyj `git diff` lub wykonaj kopię.
 
-## 3.7. `git rm` – usuwanie plików
+## 3.7. `git rm`: usuwanie plików
 
 Usunięcie pliku z dysku i ze śledzenia Git:
 
@@ -547,15 +616,15 @@ git rm --cached config.local
 
 Po operacji wykonaj commit, aby zmiana została zapisana w historii.
 
-## 3.8. `git mv` – zmiana nazwy lub przeniesienie
+## 3.8. `git mv`: zmiana nazwy lub przeniesienie
 
 ```bash
 git mv old_name.py new_name.py
 ```
 
-Git wykrywa zmianę nazwy na podstawie podobieństwa zawartości przy analizie historii. Nie istnieje osobny typ obiektu „rename” w modelu commitów – jest to sposób prezentacji zmian.
+Git wykrywa zmianę nazwy na podstawie podobieństwa zawartości podczas analizy historii. W modelu obiektów nie ma osobnego typu "rename", więc to tylko sposób wyświetlania różnic.
 
-## 3.9. `git stash` – tymczasowe odkładanie zmian
+## 3.9. `git stash`: tymczasowe odkładanie zmian
 
 Przydaje się, gdy musisz na chwilę przerwać pracę, ale nie chcesz jeszcze tworzyć commita.
 
@@ -584,7 +653,7 @@ git stash push -u -m "WIP with untracked files"
 
 **Uwaga:** stash nie zastępuje regularnych commitów. Nie traktuj go jako trwałego archiwum.
 
-## 3.10. `git show` – szczegóły commita
+## 3.10. `git show`: szczegóły commita
 
 ```bash
 git show
@@ -595,7 +664,7 @@ git show COMMIT_HASH -- analysis.py
 
 Pozwala zobaczyć metadane commita i zapisane w nim zmiany.
 
-## 3.11. `git clean` – usuwanie nieśledzonych plików
+## 3.11. `git clean`: usuwanie nieśledzonych plików
 
 Najpierw sprawdź, co zostałoby usunięte:
 
@@ -615,10 +684,10 @@ Usunięcie także nieśledzonych katalogów:
 git clean -fd
 ```
 
-**Destrukcyjne:** `git clean` usuwa pliki z dysku. Nie korzystaj z niego bez wcześniejszego sprawdzenia wyniku `git clean -n`. Opcja `-x` obejmuje również pliki ignorowane przez `.gitignore` – stosuj ją wyjątkowo ostrożnie.
+**Destrukcyjne:** `git clean` usuwa pliki z dysku. Zawsze sprawdź wcześniej wynik `git clean -n`. Opcja `-x` obejmuje również pliki ignorowane przez `.gitignore`, więc stosuj ją wyjątkowo ostrożnie.
 
 
-# 4. Branching – praca z gałęziami
+# 4. Praca z gałęziami (branching)
 
 ## 4.1. Dlaczego używać branchy?
 
@@ -644,9 +713,9 @@ git branch -a
 git branch feature/eda
 ```
 
-- `git branch` – lokalne gałęzie;
-- `git branch -a` – lokalne i zdalne gałęzie;
-- `git branch feature/eda` – tworzy gałąź, ale nie przełącza na nią.
+- `git branch`: lokalne gałęzie;
+- `git branch -a`: lokalne i zdalne gałęzie;
+- `git branch feature/eda`: tworzy gałąź, ale nie przełącza na nią.
 
 ## 4.3. Przełączanie gałęzi
 
@@ -663,7 +732,7 @@ git switch -c feature/eda
 
 Starsza komenda `git checkout` również obsługuje przełączanie gałęzi, ale `git switch` jest bardziej jednoznaczna.
 
-## 4.4. Łączenie gałęzi – merge
+## 4.4. Łączenie gałęzi (`git merge`)
 
 Przykład: zakończyłeś pracę na `feature/eda` i chcesz połączyć ją z `main`.
 
@@ -672,10 +741,10 @@ git switch main
 git merge feature/eda
 ```
 
-Merge może wykonać:
+Merge może zadziałać na dwa sposoby:
 
-- **Fast-forward** – przesuwa wskaźnik gałęzi, jeśli nie powstała rozbieżna historia;
-- **Three-way merge** – tworzy commit scalający na podstawie wspólnego przodka i dwóch linii zmian.
+- Fast-forward: przesuwa wskaźnik gałęzi do przodu, jeśli w międzyczasie nie powstała rozbieżna historia.
+- Three-way merge: tworzy commit scalający na podstawie wspólnego przodka i obu linii zmian.
 
 Wynik zależy od historii obu gałęzi i konfiguracji Git.
 
@@ -695,9 +764,9 @@ Wersja z łączonej gałęzi
 
 Znaczenie:
 
-- `<<<<<<< HEAD` – początek fragmentu z aktualnej gałęzi;
-- `=======` – separator;
-- `>>>>>>> feature/eda` – koniec fragmentu z łączonej gałęzi.
+- `<<<<<<< HEAD`: początek fragmentu z aktualnej gałęzi;
+- `=======`: separator;
+- `>>>>>>> feature/eda`: koniec fragmentu z łączonej gałęzi.
 
 Sposób rozwiązania:
 
@@ -773,7 +842,7 @@ git remote remove origin
 
 Usunięcie remote nie kasuje repozytorium na serwerze.
 
-## 5.2. `git fetch` – pobieranie informacji ze zdalnego repozytorium
+## 5.2. `git fetch`: pobieranie informacji ze zdalnego repozytorium
 
 ```bash
 git fetch origin
@@ -788,13 +857,13 @@ git log --oneline main..origin/main
 git diff main origin/main
 ```
 
-## 5.3. `git pull` – pobranie i integracja
+## 5.3. `git pull`: pobranie i integracja
 
 ```bash
 git pull
 ```
 
-`git pull` jest zasadniczo połączeniem `git fetch` i operacji integracji – zwykle merge, ale może być skonfigurowany rebase.
+`git pull` łączy `git fetch` z integracją zmian (domyślnie przez merge, a przy odpowiedniej konfiguracji przez rebase).
 
 Bardziej jawnie:
 
@@ -805,7 +874,7 @@ git pull --rebase
 
 Nie wykonuj `pull` bez zastanowienia, jeśli masz lokalne zmiany. Najpierw sprawdź `git status` i rozważ commit albo stash.
 
-## 5.4. `git push` – wysyłanie commitów
+## 5.4. `git push`: wysyłanie commitów
 
 ```bash
 git push
@@ -819,24 +888,24 @@ git push -u origin feature/eda
 
 `-u` ustawia gałąź zdalną jako upstream dla bieżącej gałęzi. Przy kolejnych synchronizacjach zwykle wystarczy `git push` i `git pull`.
 
-## 5.5. Fetch, pull i push – porównanie
+## 5.5. Porównanie fetch, pull i push
 
 | Operacja | Kierunek | Co robi? |
 |---|---|---|
-| `fetch` | Zdalne → lokalne referencje | Pobiera commity i aktualizuje informacje o remote |
-| `pull` | Zdalne → lokalna gałąź | Pobiera i integruje zmiany |
-| `push` | Lokalna → zdalne | Publikuje lokalne commity |
+| `fetch` | Ze zdalnego do lokalnych referencji | Pobiera commity i aktualizuje informacje o remote |
+| `pull` | Ze zdalnego na lokalną gałąź | Pobiera i integruje zmiany |
+| `push` | Z lokalnej na zdalną | Publikuje lokalne commity |
 
 ## 5.6. HTTPS i SSH
 
-GitHub obsługuje uwierzytelnianie m.in. przez HTTPS i SSH.
+GitHub obsługuje uwierzytelnianie przez HTTPS i SSH:
 
-- **HTTPS** – często wygodne przy logowaniu przez menedżer poświadczeń / Git Credential Manager.
-- **SSH** – wymaga wygenerowania klucza i dodania klucza publicznego do konta GitHub.
+- HTTPS: wygodne przy logowaniu przez menedżer poświadczeń (Git Credential Manager).
+- SSH: wymaga wygenerowania klucza i dodania klucza publicznego do konta GitHub.
 
 Nie wpisuj tokenów dostępu bezpośrednio w kodzie, skryptach, URL-ach zapisywanych w repozytorium ani komunikatach commitów.
 
-Przy HTTPS nie należy używać zwykłego hasła konta GitHub jako hasła Git. Stosuj aktualnie wspierany mechanizm uwierzytelniania, np. Git Credential Manager lub token zgodnie z instrukcjami GitHub.
+Przy HTTPS GitHub nie przyjmuje zwykłego hasła konta. Używaj Git Credential Managera albo tokena dostępu zgodnie z aktualną dokumentacją GitHub.
 
 ## 5.7. Typowy workflow z GitHub
 
@@ -848,7 +917,7 @@ git pull --rebase
 git push
 ```
 
-To przykład, nie uniwersalna sekwencja. Jeśli pracujesz samodzielnie i masz poprawnie zsynchronizowaną gałąź, `pull` może nie być potrzebny przed każdym `push`. W pracy zespołowej synchronizuj się zgodnie z przyjętym procesem.
+Jeśli pracujesz samodzielnie i masz zsynchronizowaną gałąź, `pull` przed każdym `push` nie jest potrzebny. W zespole dopasuj kolejność do przyjętego workflow.
 
 ## 5.8. Pull Request (PR)
 
@@ -865,21 +934,19 @@ Typowy przebieg:
 7. Popraw uwagi.
 8. Po akceptacji scal PR.
 
-Pull Request nie jest komendą Git – to funkcja platformy współpracy.
-
----
+Pull Request to funkcja platformy takiej jak GitHub, a nie komenda Git.
 
 # 6. Git w Visual Studio Code
 
-VS Code ma wbudowaną integrację z Git. Nie zastępuje ona Git – jest graficznym interfejsem do wykonywania operacji i przeglądania zmian.
+VS Code ma wbudowany graficzny interfejs do Git. Pod spodem wywołuje polecenia zainstalowanego Git, więc wszystkie operacje działają tak samo jak w terminalu.
 
 ## 6.1. Najważniejsze miejsca interfejsu
 
-- **Source Control** – panel kontroli wersji, skrót `Ctrl+Shift+G`.
-- **Status Bar** – pasek stanu, m.in. nazwa aktualnej gałęzi i informacje o synchronizacji.
-- **Explorer** – lista plików, z oznaczeniami zmian.
-- **Command Palette** – `Ctrl+Shift+P`, wyszukiwanie poleceń VS Code i rozszerzeń.
-- **Terminal** – terminal z komendami Git, skrót ``Ctrl+` `` (klawisz zależny od układu klawiatury).
+- Source Control: panel kontroli wersji, skrót `Ctrl+Shift+G`.
+- Status Bar: pasek stanu z nazwą aktualnej gałęzi i informacją o synchronizacji.
+- Explorer: drzewo plików z oznaczeniami zmian.
+- Command Palette: `Ctrl+Shift+P`, wyszukiwanie poleceń VS Code i rozszerzeń.
+- Terminal: wbudowany terminal z komendami Git, skrót ``Ctrl+` `` (zależnie od układu klawiatury).
 
 ## 6.2. Inicjalizacja repozytorium
 
@@ -889,15 +956,15 @@ VS Code ma wbudowaną integrację z Git. Nie zastępuje ona Git – jest graficz
 4. VS Code uruchomi inicjalizację Git.
 5. Sprawdź nazwę gałęzi i stan plików.
 
-Możesz też wykonać `git init` w terminalu – efekt będzie taki sam.
+Możesz też wykonać `git init` w terminalu, efekt będzie taki sam.
 
 ## 6.3. Stage i Unstage
 
-W panelu Source Control pojawia się lista zmian.
+W panelu Source Control pojawia się lista zmian:
 
-- **Stage** – przenosi wybrane zmiany do staging area.
-- **Unstage** – wycofuje je ze staging area, ale pozostawia zmiany w katalogu roboczym.
-- **Discard Changes** – odrzuca niezacommitowane zmiany w pliku. To operacja potencjalnie destrukcyjna.
+- Stage: przenosi wybrane zmiany do staging area.
+- Unstage: wycofuje je ze staging area, ale zostawia zmiany w katalogu roboczym.
+- Discard Changes: odrzuca niezacommitowane zmiany w pliku (operacja destrukcyjna).
 
 Wskazówka: staging pojedynczych plików daje większą kontrolę niż `Stage All Changes`, zwłaszcza gdy pracujesz nad kilkoma tematami naraz.
 
@@ -955,7 +1022,7 @@ W Source Control i na pasku statusu dostępne są operacje synchronizacji. W zal
 - Sync Changes;
 - Publish Branch.
 
-**Sync Changes** może wykonać pobranie i wysłanie zmian. Przed użyciem sprawdź, czy rozumiesz stan lokalnej i zdalnej gałęzi. Do nauki różnicy między operacjami warto używać osobno Fetch, Pull i Push.
+`Sync Changes` wykonuje pobranie i wysłanie zmian naraz. Przed użyciem upewnij się, że znasz stan gałęzi lokalnej i zdalnej. Jeśli dopiero oswajasz się z różnicą między operacjami, lepiej używać osobno Fetch, Pull i Push.
 
 ## 6.8. Rozwiązywanie konfliktów
 
@@ -968,11 +1035,11 @@ Po wystąpieniu konfliktu VS Code może wyświetlić sekcję Merge Changes oraz 
 
 Znaczenie:
 
-- **Current** – wersja z gałęzi, na której aktualnie wykonujesz merge;
-- **Incoming** – wersja z gałęzi, którą integrujesz;
-- **Both** – zachowuje obie części, ale wynik trzeba sprawdzić i często ręcznie poprawić.
+- Current: wersja z gałęzi, na której aktualnie wykonujesz merge.
+- Incoming: wersja z gałęzi, którą integrujesz.
+- Both: zachowuje obie części; wynik trzeba sprawdzić i często ręcznie poprawić.
 
-Nie wybieraj automatycznie „Accept Both”. Może to utworzyć niepoprawny kod lub powielić fragmenty.
+Nie wybieraj automatycznie "Accept Both", bo może to zepsuć składnię albo powielić fragmenty kodu.
 
 Po rozwiązaniu konfliktów:
 
@@ -986,9 +1053,9 @@ Po rozwiązaniu konfliktów:
 
 Widok Timeline w Explorerze pokazuje historię aktywności i zmian wybranego pliku. Zakres informacji zależy od źródeł historii dostępnych w VS Code i zainstalowanych rozszerzeń.
 
-Timeline jest przydatny do szybkiego sprawdzenia wcześniejszych wersji pliku. Nie należy utożsamiać go z pełną wizualizacją historii wszystkich branchy.
+Timeline przydaje się do szybkiego podglądu wcześniejszych wersji pojedynczego pliku. Nie zastępuje pełnego grafu historii wszystkich branchy.
 
-## 6.10. Terminal i interfejs – odpowiedniki
+## 6.10. Odpowiedniki w terminalu i VS Code
 
 | Operacja | Terminal | VS Code |
 |---|---|---|
@@ -1011,7 +1078,7 @@ Rozszerzenia uzupełniają wbudowaną integrację Git w VS Code. Nie musisz uży
 
 ## 7.1. Source Control Graph (wbudowany) i Git Graph
 
-Współczesne wersje VS Code mają **wbudowany widok Source Control Graph** (w panelu Source Control), który prezentuje historię commitów i gałęzi bez instalowania dodatkowych wtyczek. Rozszerzenie **Git Graph** oferuje podobny, bardziej rozbudowany widok grafu, jednak nie jest aktywnie rozwijane od 2021 r. – warto najpierw sprawdzić wbudowany graf VS Code.
+Nowsze wersje VS Code mają wbudowany widok Source Control Graph (w panelu Source Control), który prezentuje historię commitów i gałęzi bez instalowania dodatkowych wtyczek. Rozszerzenie Git Graph oferuje bardziej rozbudowany widok grafu, ale nie jest aktywnie rozwijane od 2021 r., więc warto najpierw sprawdzić wbudowany graf VS Code.
 
 ### Do czego służy?
 
@@ -1033,11 +1100,11 @@ Współczesne wersje VS Code mają **wbudowany widok Source Control Graph** (w p
 ### Jak czytać graf?
 
 - węzły reprezentują commity;
-- linie pokazują relacje rodzic–potomek;
+- linie pokazują relacje między rodzicem a potomkiem;
 - etykiety wskazują gałęzie i tagi;
 - commit merge ma zwykle więcej niż jednego rodzica.
 
-**Kiedy używać?** Gdy chcesz szybko zrozumieć strukturę historii, prześledzić merge lub sprawdzić, skąd pochodzi dana gałąź.
+Wbudowany graf lub Git Graph przydaje się, gdy chcesz szybko zrozumieć strukturę historii, prześledzić merge albo sprawdzić, skąd pochodzi dana gałąź.
 
 ## 7.2. GitLens
 
@@ -1091,11 +1158,11 @@ Szczegóły commita mogą obejmować:
 5. Obejrzyj diff.
 6. Sprawdź pozostałe pliki zmienione w tym samym commicie.
 
-**Kiedy używać?** Gdy analizujesz historię konkretnego fragmentu kodu, a nie tylko ogólny graf repozytorium.
+GitLens sprawdza się, gdy analizujesz historię konkretnego fragmentu kodu zamiast przeglądać cały graf repozytorium.
 
 ## 7.3. Git History
 
-Rozszerzenie Git History jest kojarzone z widokami historii repozytorium i plików. W Marketplace sprawdź, czy instalujesz właściwy projekt – nazwa może być podobna do innych rozszerzeń.
+Rozszerzenie Git History daje dodatkowe widoki historii repozytorium i plików. W Marketplace sprawdź autora rozszerzenia, bo kilka wtyczek ma podobne nazwy.
 
 Typowe zastosowania:
 
@@ -1114,20 +1181,20 @@ Do szybkiego sprawdzenia historii projektu lub konkretnego pliku, jeśli jego wi
 | Zadanie | Najbardziej przydatne narzędzie |
 |---|---|
 | Zrozumienie grafu branchy i merge | Wbudowany Source Control Graph lub Git Graph |
-| Kto zmienił konkretną linię? | GitLens – Blame |
+| Kto zmienił konkretną linię? | GitLens (Blame) |
 | Historia konkretnego pliku | GitLens lub Git History |
 | Szczegóły i diff commita | GitLens / Git Graph / Git History |
 | Podstawowy stage i commit | Wbudowany Source Control |
 | Operacje precyzyjne i powtarzalne | Terminal Git |
 
-Rozszerzenia częściowo się pokrywają. Nie ma potrzeby wykonywania tej samej operacji w trzech narzędziach. Warto sprawdzić, które widoki rzeczywiście są przydatne w codziennej pracy.
+Funkcje tych rozszerzeń częściowo się pokrywają, więc nie trzeba używać wszystkich trzech. Zostaw jedno albo dwa, z których faktycznie korzystasz.
 
 
 # 8. Operacje zaawansowane i odzyskiwanie zmian
 
-Ten rozdział wymaga szczególnej ostrożności. Przed operacjami zmieniającymi historię wykonaj `git status` i upewnij się, że ważne zmiany są zapisane.
+Przed każdą operacją zmieniającą historię wykonaj `git status` i upewnij się, że ważne zmiany są zapisane.
 
-## 8.1. `git reset` – przesuwanie HEAD i zmiana staging area
+## 8.1. `git reset`: przesuwanie HEAD i zmiana staging area
 
 `git reset` ma kilka trybów. Różnią się tym, co dzieje się z indeksem i katalogiem roboczym.
 
@@ -1145,13 +1212,13 @@ git reset --mixed HEAD~1
 git reset --hard HEAD~1
 ```
 
-- `--soft` – cofa wskaźnik HEAD, ale pozostawia zmiany jako staged.
-- `--mixed` – cofa HEAD i usuwa staging zmian, pozostawiając je w katalogu roboczym. To tryb domyślny.
-- `--hard` – cofa HEAD, staging i katalog roboczy. Może usunąć niezacommitowaną pracę.
+- `--soft`: cofa wskaźnik HEAD, ale pozostawia zmiany jako staged.
+- `--mixed`: cofa HEAD i usuwa staging zmian, pozostawiając je w katalogu roboczym (tryb domyślny).
+- `--hard`: cofa HEAD, staging i katalog roboczy; może usunąć niezacommitowaną pracę.
 
-**Destrukcyjne:** `git reset --hard` może bezpowrotnie nadpisać lokalne zmiany. Nie używaj go jako rutynowego sposobu „naprawiania Git”.
+**Destrukcyjne:** `git reset --hard` może bezpowrotnie nadpisać lokalne zmiany. Nie używaj go jako rutynowego sposobu "naprawiania Git".
 
-## 8.2. `git revert` – cofanie przez nowy commit
+## 8.2. `git revert`: cofanie przez nowy commit
 
 ```bash
 git revert COMMIT_HASH
@@ -1165,7 +1232,7 @@ Zalety:
 - nadaje się do cofania zmian w historii już opublikowanej;
 - jest czytelny dla współpracowników.
 
-Dla commita merge trzeba wskazać głównego rodzica przez `-m`, dlatego przed revert merge należy dokładnie zrozumieć historię.
+Dla commita merge trzeba wskazać głównego rodzica przez `-m`, dlatego przed wycofaniem merge sprawdź układ rodziców w `git log`.
 
 ## 8.3. Reset a revert
 
@@ -1177,7 +1244,7 @@ Dla commita merge trzeba wskazać głównego rodzica przez `-m`, dlatego przed r
 | Dobre do cofania zmian opublikowanych | Zwykle nie | Zwykle tak |
 | Ryzyko dla współpracowników | Wysokie przy przepisywaniu historii | Zwykle niższe |
 
-## 8.4. Amend – poprawienie ostatniego commita
+## 8.4. `git commit --amend`: poprawienie ostatniego commita
 
 ```bash
 git commit --amend
@@ -1194,7 +1261,7 @@ git commit --amend --no-edit
 
 **Uwaga:** amend tworzy nowy commit o innym hashu. Jeśli poprzedni commit został już wypchnięty, zmiana historii wymaga szczególnej ostrożności i uzgodnienia z zespołem.
 
-## 8.5. `git cherry-pick` – przeniesienie wybranego commita
+## 8.5. `git cherry-pick`: przeniesienie wybranego commita
 
 ```bash
 git switch main
@@ -1205,23 +1272,23 @@ Stosuje zmiany z wybranego commita na aktualnej gałęzi i tworzy nowy commit.
 
 Przydaje się, gdy chcesz przenieść pojedynczą poprawkę bez scalania całej gałęzi.
 
-## 8.6. `git rebase` – ponowne nałożenie commitów
+## 8.6. `git rebase`: ponowne nałożenie commitów
 
 ```bash
 git switch feature/eda
 git rebase main
 ```
 
-Rebase odtwarza commity gałęzi na nowej bazie. Może uporządkować historię, ale zmienia hashe odtworzonych commitów.
+Rebase odtwarza commity gałęzi na nowej bazie. Uporządkuje historię, ale zmienia hashe odtworzonych commitów.
 
 ### Merge a rebase
 
-- **Merge** zachowuje rozgałęzienie historii i może utworzyć commit merge.
-- **Rebase** przenosi commity na nową bazę, tworząc nową linię historii.
+- Merge zachowuje rozgałęzienie historii i przy rozbieżnych zmianach tworzy commit scalający.
+- Rebase przenosi commity na nową bazę, tworząc liniową historię z nowymi hashami.
 
-Nie wykonuj rebase na commitach, które inni już pobrali i na których opierają swoją pracę, bez uzgodnienia z zespołem. Zasada praktyczna: nie przepisuj współdzielonej historii.
+Nie wykonuj rebase na commitach, które inni już pobrali i na których opierają swoją pracę, bo przepisujesz wtedy współdzieloną historię.
 
-## 8.7. `git reflog` – lokalny dziennik ruchów HEAD
+## 8.7. `git reflog`: lokalny dziennik ruchów HEAD
 
 ```bash
 git reflog
@@ -1242,7 +1309,7 @@ Reflog jest lokalny i nie zastępuje backupu. Wpisy mogą z czasem wygasnąć, a
 
 ## 8.8. Detached HEAD
 
-Detached HEAD oznacza, że HEAD wskazuje bezpośrednio na commit, a nie na lokalną gałąź.
+Detached HEAD oznacza, że HEAD wskazuje bezpośrednio na konkretny commit zamiast na lokalną gałąź.
 
 Może się to zdarzyć np. po:
 
@@ -1271,11 +1338,7 @@ git branch backup/before-recovery
 
 5. Dopiero wtedy wykonuj reset, rebase lub inne operacje zmieniające historię.
 
----
-
 # 9. Git w projektach Python, Jupyter i ML
-
-Ten rozdział przekłada Git na codzienną pracę analityczną.
 
 ## 9.1. Co wersjonować?
 
@@ -1366,10 +1429,10 @@ env/
 .coverage
 htmlcov/
 
-# VS Code – ustawienia lokalne
+# VS Code: ustawienia lokalne
 .vscode/
 
-# Dane – dostosuj do polityki projektu
+# Dane (dostosuj do polityki projektu)
 data/raw/*
 data/interim/*
 data/processed/*
@@ -1377,14 +1440,14 @@ data/processed/*
 # Przykładowy plik można jawnie dopuścić:
 !data/raw/.gitkeep
 
-# Artefakty modeli – nie ignoruj, jeśli świadomie wersjonujesz małe modele
+# Artefakty modeli (nie ignoruj, jeśli świadomie wersjonujesz małe modele)
 models/*
 reports/figures/*
 ```
 
 Ważne: reguły dla danych i modeli muszą odpowiadać polityce projektu. Jeśli dane mają być wersjonowane, nie ignoruj ich. Jeśli plik zawiera dane poufne, nie publikuj go nawet wtedy, gdy repozytorium jest prywatne.
 
-`.gitignore` nie jest mechanizmem ochrony danych. Sekrety należy trzymać poza repozytorium i odpowiednio zarządzać dostępem.
+`.gitignore` nie chroni danych. Sekrety trzymaj poza repozytorium i kontroluj dostęp do nich osobno.
 
 ## 9.4. Notebooki Jupyter a Git
 
@@ -1421,7 +1484,7 @@ Jeśli używasz `uv`:
 
 - `pyproject.toml` opisuje projekt i bezpośrednie zależności;
 - `uv.lock` zapisuje rozwiązanie zależności, aby środowisko dało się odtworzyć bardziej deterministycznie;
-- `.venv/` to lokalne środowisko – nie dodawaj go do Git.
+- `.venv/` to lokalne środowisko i nie powinno trafiać do Git.
 
 Typowe polecenia:
 
@@ -1434,7 +1497,7 @@ Po zmianie zależności sprawdź, czy zmieniły się `pyproject.toml` i `uv.lock
 
 ## 9.6. Dane i duże pliki
 
-Git jest zoptymalizowany do wersjonowania kodu i tekstu, a nie dużych zbiorów danych czy modeli.
+Git jest zaprojektowany do wersjonowania kodu i plików tekstowych; duże zbiory danych i wagi modeli szybko rozdymają repozytorium.
 
 Możliwe strategie:
 
@@ -1467,7 +1530,7 @@ git commit -m "Add missing-value analysis"
 git push -u origin feature/missing-values-analysis
 ```
 
-Następnie otwierasz Pull Request lub – przy pracy samodzielnej – scalasz branch zgodnie z przyjętym procesem.
+Następnie otwierasz Pull Request albo, przy pracy samodzielnej, scalasz branch do `main`.
 
 ## 9.8. Ćwiczenie: przygotuj repozytorium Python
 
@@ -1481,16 +1544,15 @@ Następnie otwierasz Pull Request lub – przy pracy samodzielnej – scalasz br
 8. Wykonaj commit.
 9. Sprawdź historię w Git Graph i GitLens.
 
----
-
 # 10. Ściąga, dobre praktyki i typowe problemy
 
-## 10.1. Najważniejsze komendy – szybka ściąga
+## 10.1. Szybka ściąga z komend
 
 | Cel | Komenda |
 |---|---|
 | Wersja Git | `git --version` |
 | Stan repozytorium | `git status` |
+| Nazwa bieżącej gałęzi | `git branch --show-current` |
 | Dodanie pliku | `git add plik.py` |
 | Dodanie zmian | `git add -A` |
 | Commit | `git commit -m "Opis"` |
@@ -1518,16 +1580,16 @@ Następnie otwierasz Pull Request lub – przy pracy samodzielnej – scalasz br
 
 ## 10.2. Dobre praktyki
 
-1. **Często sprawdzaj status.** Nie wykonuj operacji w ciemno.
-2. **Rób małe, logiczne commity.** Jeden commit powinien opisywać spójną zmianę.
-3. **Pisz konkretne komunikaty.** Opisuj rezultat, nie sam fakt edycji.
-4. **Przeglądaj diff przed commitem.** Sprawdzaj również pliki staged.
-5. **Używaj branchy do nowych zadań.** Ograniczysz ryzyko przypadkowego naruszenia `main`.
-6. **Nie commituj sekretów i danych poufnych.**
-7. **Nie ignoruj lockfile bez powodu.** Odtwarzalność środowiska jest ważna.
-8. **Nie przepisuj opublikowanej historii bez uzgodnienia.**
-9. **Przed operacją destrukcyjną utwórz punkt bezpieczeństwa.**
-10. **Traktuj Git jako historię projektu, a nie wyłącznie kopię zapasową.** Backup powinien istnieć niezależnie.
+1. Sprawdzaj `git status` przed większymi operacjami, żeby nie działać w ciemno.
+2. Rób małe, logiczne commity, każdy obejmujący jedną spójną zmianę.
+3. Pisz konkretne komunikaty opisujące rezultat zmiany zamiast ogólnych haseł typu `update`.
+4. Przeglądaj `git diff` i `git diff --staged` przed każdym commitem.
+5. Twórz osobne gałęzie do nowych zadań, żeby chronić `main` przed niedokończonym kodem.
+6. Nie commituj sekretów, tokenów ani danych poufnych.
+7. Wersjonuj pliki lock (np. `uv.lock`), żeby środowisko dało się odtworzyć na innej maszynie.
+8. Nie przepisuj opublikowanej historii bez uzgodnienia z zespołem.
+9. Przed operacją destrukcyjną utwórz gałąź zapasową (np. `git branch backup/before-recovery`).
+10. Traktuj Git jako historię zmian kodu; niezależny backup projektu i danych utrzymuj osobno.
 
 ## 10.3. Typowe problemy i rozwiązania
 
@@ -1560,7 +1622,7 @@ git status
 git check-ignore -v nazwa_pliku
 ```
 
-### `rejected – non-fast-forward`
+### `rejected (non-fast-forward)`
 
 Zdalna gałąź zawiera commity, których nie ma lokalnie.
 
@@ -1571,7 +1633,7 @@ git fetch origin
 git log --oneline --graph --decorate --all
 ```
 
-Następnie zdecyduj, czy wykonać merge lub rebase. Nie używaj automatycznie `push --force`. Jeśli świadomie nadpisujesz własny branch po `rebase` lub `amend`, preferuj `git push --force-with-lease` – odrzuci wypchnięcie, jeśli ktoś w międzyczasie dodał nowe commity.
+Następnie zdecyduj, czy wykonać merge lub rebase. Nie używaj automatycznie `push --force`. Jeśli świadomie nadpisujesz własny branch po `rebase` lub `amend`, preferuj `git push --force-with-lease`, który odrzuci wypchnięcie, jeśli ktoś w międzyczasie dodał nowe commity.
 
 ### `Your local changes would be overwritten`
 
@@ -1608,7 +1670,7 @@ git rm --cached plik
 
 Dodaj regułę do `.gitignore`, a następnie wykonaj commit.
 
-Jeśli plik zawiera sekret i został już wypchnięty, samo usunięcie go w kolejnym commicie nie wystarcza. Należy niezwłocznie unieważnić / obrócić sekret, a następnie przeprowadzić procedurę usunięcia go z historii zgodnie z zasadami hostingu i zespołu.
+Jeśli plik zawiera sekret i został już wypchnięty, samo usunięcie go w kolejnym commicie nie wystarcza. Od razu unieważnij lub obróć sekret, a dopiero potem usuń go z historii zgodnie z procedurą hostingu i zespołu.
 
 ## 10.4. Operacje bezpieczne i ryzykowne
 
@@ -1626,15 +1688,3 @@ Jeśli plik zawiera sekret i został już wypchnięty, samo usunięcie go w kole
 | `git clean -fd` | Wysokie | Usuwa nieśledzone pliki |
 | `git push --force` | Wysokie | Może nadpisać historię zdalną (bezpieczniejsza alternatywa: `--force-with-lease`) |
 | `git rebase` | Zależne od kontekstu | Przepisuje commity |
-
----
-
-## Końcowa zasada
-
-Przed każdą istotną operacją zadaj sobie trzy pytania:
-
-1. **Na jakiej gałęzi pracuję?** – `git branch --show-current`
-2. **Jaki jest stan moich zmian?** – `git status`
-3. **Co dokładnie zapiszę, nadpiszę lub usunę?** – `git diff`, `git diff --staged`, `git log`
-
-Jeśli znasz odpowiedź na te trzy pytania, ryzyko przypadkowej utraty pracy znacząco spada.
