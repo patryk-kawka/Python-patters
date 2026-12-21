@@ -4,9 +4,9 @@ Praktyczny podręcznik dla Windows 11, PowerShell, Visual Studio Code, GitHub or
 
 ### Oznaczenia
 
-- **Ważne:** zasada lub zachowanie Git, o którym łatwo zapomnieć.
-- **Uwaga:** operacja zmienia stan repozytorium lub może nadpisać pliki.
-- **Destrukcyjne:** może bezpowrotnie usunąć lokalne zmiany albo przepisać opublikowaną historię.
+- Ważne: zasada lub zachowanie Git, o którym łatwo zapomnieć.
+- Uwaga: operacja zmienia stan repozytorium lub może nadpisać pliki.
+- Destrukcyjne: może bezpowrotnie usunąć lokalne zmiany albo przepisać opublikowaną historię.
 
 ### Spis treści
 
@@ -24,7 +24,7 @@ Praktyczny podręcznik dla Windows 11, PowerShell, Visual Studio Code, GitHub or
 
 # 0. Szybki start krok po kroku: nowy projekt i GitHub
 
-Jeśli chcesz od razu połączyć folder na komputerze z GitHubem, wybierz jeden z dwóch scenariuszy poniżej (zakładając, że masz już zainstalowany Git i ustawione `user.name` oraz `user.email` z sekcji 2.2).
+Aby połączyć lokalny folder z GitHubem, wybierz jeden z dwóch scenariuszy (wymaga zainstalowanego Gita oraz ustawionych `user.name` i `user.email` z sekcji 2.2).
 
 ## 0.1. Scenariusz A: zaczynasz od zera (najprostszy)
 
@@ -48,11 +48,11 @@ Od tego momentu folder jest już podpięty do GitHuba jako `origin`, a Ty możes
 ## 0.2. Scenariusz B: masz już lokalny folder z plikami i chcesz go wysłać na GitHub
 
 1. Na GitHubie kliknij **`+` -> `New repository`**, podaj nazwę i wybierz **`Private`** albo **`Public`**.
-2. **Ważne:** zostaw wszystkie opcje inicjalizacji odznaczone (bez `README`, bez `.gitignore`, bez licencji), żeby zdalne repozytorium było całkowicie puste i nie tworzyło konfliktu historii.
+2. Ważne: zostaw wszystkie opcje inicjalizacji odznaczone (bez `README`, bez `.gitignore`, bez licencji), żeby zdalne repozytorium było całkowicie puste i nie tworzyło konfliktu historii.
 3. Kliknij **`Create repository`**. Na ekranie `Quick setup` skopiuj adres **HTTPS** kończący się na `.git`:
    `https://github.com/twoj-login/nazwa-repo.git`
 4. W PowerShell wejdź do swojego istniejącego folderu projektu i dodaj `.gitignore` (wzór w sekcji 2.6), żeby nie wysłać `.venv/`, `.env` ani dużych surowych danych.
-5. Wykonaj kolejno poniższe polecenia:
+5. Wykonaj kolejno polecenia:
 
 ```powershell
 cd "C:\Sciezka\do\istniejacego-projektu"
